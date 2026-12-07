@@ -41,7 +41,7 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath \
 # ==========================================
 # Stage 3: Minimal Production Image
 # ==========================================
-FROM alpine:3.24
+FROM alpine:3.25
 
 RUN apk add --no-cache ca-certificates tzdata su-exec \
     && addgroup -g 10001 -S appgroup \
