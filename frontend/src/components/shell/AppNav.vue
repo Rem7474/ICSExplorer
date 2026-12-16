@@ -143,11 +143,11 @@ const openFavorite = (fav) => {
 }
 
 .nav-item.active {
-  color: #1e3a8a;
+  color: rgb(var(--v-theme-primary));
 }
 
 .nav-item.active .nav-indicator {
-  background: rgba(37, 99, 235, 0.14);
+  background: rgba(var(--v-theme-primary), 0.14);
 }
 
 .nav-item.active .nav-label {
@@ -228,7 +228,7 @@ const openFavorite = (fav) => {
   }
 
   .app-nav:not(.collapsed) .nav-item.active {
-    background: rgba(37, 99, 235, 0.12);
+    background: rgba(var(--v-theme-primary), 0.12);
   }
 
   .app-nav:not(.collapsed) .nav-favorites {
@@ -271,7 +271,7 @@ const openFavorite = (fav) => {
 
   .app-nav:not(.collapsed) .nav-fav.current {
     font-weight: 700;
-    color: #1e3a8a;
+    color: rgb(var(--v-theme-primary));
   }
 
   .app-nav:not(.collapsed) .nav-fav-label {
@@ -308,27 +308,6 @@ const openFavorite = (fav) => {
 
   .app-nav.collapsed .nav-collapse-label {
     display: none;
-  }
-}
-</style>
-
-<style>
-/* Dark theme overrides (unscoped: :global() in scoped styles did not apply). */
-.v-theme--dark .nav-item.active {
-  color: rgb(var(--v-theme-primary));
-}
-
-.v-theme--dark .nav-item.active .nav-indicator {
-  background: rgba(var(--v-theme-primary), 0.18);
-}
-
-@media (min-width: 1280px) {
-  .v-theme--dark .app-nav:not(.collapsed) .nav-item.active {
-    background: rgba(var(--v-theme-primary), 0.16);
-  }
-
-  .v-theme--dark .app-nav:not(.collapsed) .nav-fav.current {
-    color: rgb(var(--v-theme-primary));
   }
 }
 </style>

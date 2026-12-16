@@ -1,6 +1,6 @@
 <script setup>
 import { computed, inject } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { useDisplay } from "vuetify";
 import { mdiArrowLeft, mdiStar, mdiStarOutline } from "@mdi/js";
 import { useFavorites } from "../../composables/useFavorites.js";
@@ -12,6 +12,7 @@ import { freshnessBadge } from "../../utils/freshness.js";
 // back arrow when browsing a teacher/room schedule.
 const schedule = inject("schedule");
 const route = useRoute();
+const router = useRouter();
 const { mdAndUp, smAndDown } = useDisplay();
 const brandIcon = "/apple-touch-icon.png";
 const { isFavorited, toggleFavorite } = useFavorites();
@@ -26,8 +27,17 @@ const badge = computed(() => freshnessBadge(schedule.serverHealth, schedule.isOn
 // Phones: "À jour · 33 min" (the full wording stays in the tooltip).
 const badgeText = computed(() => (smAndDown.value ? badge.value.text.replace(" il y a ", " ") : badge.value.text));
 
-// Browsing someone else's schedule (teacher/room): offer a way back to "mine".
+// Browsing someone else's schedule (teacher/room): offer a way back to "mine"
+// or back to Free Rooms when the user just came from /salles.
 const canGoBack = computed(() => onPlanning.value && (schedule.selectedMode === "teacher" || schedule.selectedMode === "room"));
+const backToRooms = computed(() => {
+  void route.fullPath;
+  return schedule.selectedMode === "room" && router.options.history?.state?.back === "/salles";
+});
+const onBack = () => {
+  if (backToRooms.value) router.back();
+  else schedule.returnToBaseSchedule();
+};
 
 const favoriteItem = computed(() => {
   const s = schedule;
@@ -54,7 +64,7 @@ const onTogglePin = () => {
       <span>ICSExplorer</span>
     </div>
     <template v-if="canGoBack" #prepend>
-      <v-btn :icon="mdiArrowLeft" color="white" aria-label="Revenir à mon planning" @click="schedule.returnToBaseSchedule()" />
+      <v-btn :icon="mdiArrowLeft" color="white" :aria-label="backToRooms ? 'Revenir aux salles libres' : 'Revenir à mon planning'" @click="onBack" />
     </template>
 
     <div class="top-bar-titles" :class="{ 'with-back': canGoBack }">

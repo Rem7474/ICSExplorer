@@ -206,12 +206,12 @@ const visible = computed(() => Boolean(current.value) || bars.value.length > 0);
 }
 
 .val {
-  font-size: 7px;
-  opacity: 0.7;
+  font-size: 8.5px;
+  opacity: 0.85;
 }
 
 .day {
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 600;
 }
 

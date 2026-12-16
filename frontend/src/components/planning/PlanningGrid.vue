@@ -6,7 +6,7 @@
 // the scroll position is re-centred on the same day, so swiping never ends.
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from "vue";
 import { useDisplay } from "vuetify";
-import { mdiChevronLeft, mdiChevronRight, mdiCalendarToday } from "@mdi/js";
+import { mdiChevronLeft, mdiChevronRight, mdiCalendarToday, mdiChevronDown } from "@mdi/js";
 import { getWeekStart, formatDateOnly, formatTimeOnly, getWeekNumber } from "../../utils/dates.js";
 import { getSubjectColors, isCercleEvent, isRuEvent } from "../../utils/colors.js";
 import { eventsOfDay, hourRange, layoutDay } from "../../utils/dayLayout.js";
@@ -251,6 +251,7 @@ const openDatePicker = () => {
   try {
     dateInput.value?.showPicker();
   } catch {
+    dateInput.value?.click();
     dateInput.value?.focus();
   }
 };
@@ -322,9 +323,12 @@ const ruHighlight = (event) =>
 const isShort = (item) => item.height < (wide.value ? 56 : 44);
 
 const eventDetail = (item) => {
-  // Narrow 5-day columns: the hour axis gives the time, keep the title (and the RU menu).
-  if (mode.value === "week" && !wide.value && !isRuEvent(item.event)) return "";
-  return isRuEvent(item.event) ? ruHighlight(item.event) : item.time;
+  const loc = !isRuEvent(item.event) ? item.event.location : "";
+  // Narrow 5-day columns: the hour axis gives the time; show room (or RU menu) instead.
+  if (mode.value === "week" && !wide.value && !isRuEvent(item.event)) return loc || "";
+  const base = isRuEvent(item.event) ? ruHighlight(item.event) : item.time;
+  if (isShort(item) && loc) return base ? `${loc} · ${base}` : loc;
+  return base;
 };
 
 const eventLabel = (item, date) =>
@@ -381,9 +385,10 @@ defineExpose({ goToDate, goToToday, step, mode, activeIndex });
     <div class="grid-toolbar">
       <v-btn :icon="mdiChevronLeft" variant="text" density="comfortable" :aria-label="mode === 'day' ? 'Jour précédent' : 'Semaine précédente'" @click="step(-1)" />
       <button type="button" class="period-btn" :aria-label="`Choisir une date — ${periodLabel}`" @click="openDatePicker">
-        {{ periodLabel }}
+        <span class="period-label">{{ periodLabel }}</span>
+        <v-icon :icon="mdiChevronDown" size="18" class="period-caret" aria-hidden="true" />
       </button>
-      <input ref="dateInput" type="date" class="date-input" tabindex="-1" aria-hidden="true" :value="dateInputValue" @change="onDatePicked($event.target.value)" />
+      <input ref="dateInput" type="date" class="date-input" tabindex="-1" aria-label="Sélectionner une date" :value="dateInputValue" @change="onDatePicked($event.target.value)" />
       <v-btn :icon="mdiChevronRight" variant="text" density="comfortable" :aria-label="mode === 'day' ? 'Jour suivant' : 'Semaine suivante'" @click="step(1)" />
       <slot name="toolbar-actions" />
       <div class="span-toggle" role="group" aria-label="Nombre de jours affichés">
@@ -496,7 +501,7 @@ defineExpose({ goToDate, goToToday, step, mode, activeIndex });
             <template v-else>
               <strong class="event-title">{{ eventTitle(item.event) }}</strong>
               <span v-if="eventDetail(item)" class="event-line">{{ eventDetail(item) }}</span>
-              <span v-if="!isRuEvent(item.event) && item.height >= 64 && item.event.location" class="event-line">{{ item.event.location }}</span>
+              <span v-if="!isRuEvent(item.event) && item.event.location" class="event-line">{{ item.event.location }}</span>
             </template>
           </button>
 
@@ -535,6 +540,10 @@ defineExpose({ goToDate, goToToday, step, mode, activeIndex });
 .period-btn {
   flex: 1;
   min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   border: 0;
   background: none;
   font: inherit;
@@ -542,12 +551,27 @@ defineExpose({ goToDate, goToToday, step, mode, activeIndex });
   font-size: clamp(0.84rem, 2.8vw, 0.95rem);
   color: rgb(var(--v-theme-on-surface));
   text-transform: capitalize;
+  padding: 6px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.period-label {
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  padding: 6px 4px;
-  border-radius: 10px;
-  cursor: pointer;
+}
+
+.period-caret {
+  flex: 0 0 auto;
+  opacity: 0.7;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .period-btn:hover {
+    background: rgba(var(--v-theme-on-surface), 0.06);
+  }
 }
 
 .date-input {
@@ -579,8 +603,8 @@ defineExpose({ goToDate, goToToday, step, mode, activeIndex });
 }
 
 .span-btn.active {
-  background: #1e3a8a;
-  color: #fff;
+  background: rgb(var(--v-theme-primary));
+  color: rgb(var(--v-theme-on-primary));
 }
 
 .day-chips {
@@ -616,12 +640,12 @@ defineExpose({ goToDate, goToToday, step, mode, activeIndex });
 }
 
 .day-chip.active {
-  background: rgba(37, 99, 235, 0.12);
-  color: #1e3a8a;
+  background: rgba(var(--v-theme-primary), 0.14);
+  color: rgb(var(--v-theme-primary));
 }
 
 .day-chip.today .num {
-  color: #2563eb;
+  color: rgb(var(--v-theme-primary));
 }
 
 .next-course-hint {
@@ -629,8 +653,8 @@ defineExpose({ goToDate, goToToday, step, mode, activeIndex });
   padding: 8px 12px;
   border: 0;
   border-radius: 12px;
-  background: rgba(37, 99, 235, 0.1);
-  color: #1e3a8a;
+  background: rgba(var(--v-theme-primary), 0.12);
+  color: rgb(var(--v-theme-primary));
   font: inherit;
   font-size: 0.85rem;
   font-weight: 600;
@@ -747,7 +771,7 @@ button.day-date {
 
 @media (hover: hover) and (pointer: fine) {
   button.day-date:hover {
-    background: rgba(37, 99, 235, 0.08);
+    background: rgba(var(--v-theme-primary), 0.08);
   }
 }
 
@@ -767,8 +791,8 @@ button.day-date {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: #2563eb;
-  color: #fff;
+  background: rgb(var(--v-theme-primary));
+  color: rgb(var(--v-theme-on-primary));
 }
 
 .allday {
@@ -795,7 +819,7 @@ button.day-date {
 }
 
 .day-col.today .day-body {
-  background: rgba(37, 99, 235, 0.03);
+  background: rgba(var(--v-theme-primary), 0.04);
 }
 
 .hour-line {
@@ -850,12 +874,26 @@ button.day-date {
   padding-bottom: 2px;
 }
 
+.event:focus-visible,
+.allday:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: -2px;
+}
+
 .event-title {
   font-size: 0.82rem;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.mode-day .event:not(.compact) .event-title,
+.wide .event:not(.compact) .event-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  white-space: normal;
 }
 
 .event-line {
@@ -885,8 +923,8 @@ button.day-date {
   padding: 10px 16px;
   border: 0;
   border-radius: 16px;
-  background: #1e3a8a;
-  color: #fff;
+  background: rgb(var(--v-theme-primary));
+  color: rgb(var(--v-theme-on-primary));
   font: inherit;
   font-size: 0.88rem;
   font-weight: 700;
@@ -1012,32 +1050,5 @@ button.day-date {
 
 .wide .today-fab {
   font-size: 0.95rem;
-}
-</style>
-
-<style>
-/* Dark theme accents (unscoped: see AppNav). */
-.v-theme--dark .planning-grid .span-btn.active {
-  background: rgb(var(--v-theme-primary));
-  color: rgb(var(--v-theme-on-primary));
-}
-
-.v-theme--dark .planning-grid .day-chip.active {
-  background: rgba(var(--v-theme-primary), 0.18);
-  color: rgb(var(--v-theme-primary));
-}
-
-.v-theme--dark .planning-grid .day-chip.today .num,
-.v-theme--dark .planning-grid .next-course-hint {
-  color: rgb(var(--v-theme-primary));
-}
-
-.v-theme--dark .planning-grid .next-course-hint {
-  background: rgba(var(--v-theme-primary), 0.14);
-}
-
-.v-theme--dark .planning-grid .today-fab {
-  background: rgb(var(--v-theme-primary));
-  color: rgb(var(--v-theme-on-primary));
 }
 </style>
