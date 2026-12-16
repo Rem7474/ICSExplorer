@@ -47,6 +47,7 @@ func (s *Server) createRoomsHandler() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasSuffix(r.URL.Path, ".ics") {
 			w.Header().Set("Content-Type", "text/calendar; charset=utf-8")
+			w.Header().Set("Cache-Control", "public, max-age=300, must-revalidate")
 		}
 		fileServer.ServeHTTP(w, r)
 	})

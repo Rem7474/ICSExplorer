@@ -69,9 +69,20 @@ export function useFreeRooms() {
   });
 
   let run = 0;
-  const search = async () => {
+  let cachedByRoom = null;
+  let cachedAt = 0;
+  const ROOM_CACHE_TTL_MS = 5 * 60 * 1000;
+
+  const search = async ({ force = false } = {}) => {
     if (!date.value || !time.value) return;
     const current = ++run;
+    const hasWarmCache = !force && cachedByRoom && Date.now() - cachedAt < ROOM_CACHE_TTL_MS;
+    if (hasWarmCache) {
+      rooms.value = computeFreeRooms(cachedByRoom, target.value);
+      searched.value = true;
+      error.value = "";
+      return;
+    }
     isLoading.value = true;
     error.value = "";
     try {
@@ -91,7 +102,11 @@ export function useFreeRooms() {
           byRoom.set(room, all.filter((ev) => ev.location?.split(/[,;/]/).some((l) => l.trim() === room)));
         }
       }
-      if (current === run) rooms.value = computeFreeRooms(byRoom, target.value);
+      if (current === run) {
+        cachedByRoom = byRoom;
+        cachedAt = Date.now();
+        rooms.value = computeFreeRooms(byRoom, target.value);
+      }
     } catch {
       if (current === run) error.value = "Impossible de calculer les salles libres. Vérifiez votre connexion.";
     } finally {

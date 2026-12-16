@@ -8,34 +8,18 @@
   --v-font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
   --v-font-heading: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, system-ui, sans-serif;
   color-scheme: only light;
-  --bg: #f5f7fb;
+  --bg: #faf8ff;
   --card: #ffffff;
-  --text: #1f2937;
-  --muted: #6b7280;
-  --accent: #2563eb;
-  --border: #e5e7eb;
+  --text: #1a1b21;
+  --muted: #444651;
+  --accent: #1e3a8a;
+  --border: #c5c5d3;
   
   /* Constantes calendrier */
   --hour-start: 8;
   --hour-end: 18;
   --hours-total: 10;
   --px-per-hour: 60px;
-  --schedule-height: 600px;
-  
-  /* Couleurs des cours (mode clair) */
-  --color-IN: rgba(99, 102, 241, 0.12); --border-IN: #6366f1;
-  --color-TE: rgba(245, 158, 11, 0.12); --border-TE: #f59e0b;
-  --color-SN: rgba(14, 165, 233, 0.12); --border-SN: #0ea5e9;
-  --color-PR: rgba(244, 63, 94, 0.12); --border-PR: #f43f5e;
-  --color-MT: rgba(244, 63, 94, 0.12); --border-MT: #f43f5e;
-  --color-LV: rgba(6, 182, 212, 0.12); --border-LV: #06b6d4;
-  --color-XP: rgba(168, 85, 247, 0.12); --border-XP: #a855f7;
-  --color-AU: rgba(249, 115, 22, 0.12); --border-AU: #f97316;
-  --color-EP: rgba(59, 130, 246, 0.12); --border-EP: #3b82f6;
-  --color-MAC: rgba(16, 185, 129, 0.12); --border-MAC: #10b981;
-  --color-SP: rgba(236, 72, 153, 0.12); --border-SP: #ec4899;
-  --color-PT: rgba(20, 184, 166, 0.12); --border-PT: #14b8a6;
-  --color-HU: rgba(168, 85, 247, 0.12); --border-HU: #a855f7;
 }
 
 /* Desktop: taller bar, no inset. */
@@ -59,27 +43,12 @@
 
 html.dark-mode {
   color-scheme: only dark;
-  --bg: #0f172a;
-  --card: #1e293b;
-  --text: #e2e8f0;
-  --muted: #94a3b8;
-  --accent: #3b82f6;
-  --border: #334155;
-  
-  /* Couleurs des cours (mode sombre) */
-  --color-IN: rgba(99, 102, 241, 0.18); --border-IN: #818cf8;
-  --color-TE: rgba(245, 158, 11, 0.18); --border-TE: #fbbf24;
-  --color-SN: rgba(14, 165, 233, 0.18); --border-SN: #38bdf8;
-  --color-PR: rgba(244, 63, 94, 0.18); --border-PR: #fb7185;
-  --color-MT: rgba(244, 63, 94, 0.18); --border-MT: #fb7185;
-  --color-LV: rgba(6, 182, 212, 0.18); --border-LV: #22d3ee;
-  --color-XP: rgba(168, 85, 247, 0.18); --border-XP: #c084fc;
-  --color-AU: rgba(249, 115, 22, 0.18); --border-AU: #fb923c;
-  --color-EP: rgba(59, 130, 246, 0.18); --border-EP: #60a5fa;
-  --color-MAC: rgba(16, 185, 129, 0.18); --border-MAC: #34d399;
-  --color-SP: rgba(236, 72, 153, 0.18); --border-SP: #f472b6;
-  --color-PT: rgba(20, 184, 166, 0.18); --border-PT: #2dd4bf;
-  --color-HU: rgba(168, 85, 247, 0.18); --border-HU: #c084fc;
+  --bg: #121318;
+  --card: #1e1f25;
+  --text: #e3e1e9;
+  --muted: #c5c5d3;
+  --accent: #b6c4ff;
+  --border: #444651;
 }
 
 * {
@@ -127,8 +96,8 @@ body {
 }
 
 .v-application {
-  background: var(--bg) !important;
-  color: var(--text);
+  background: rgb(var(--v-theme-background)) !important;
+  color: rgb(var(--v-theme-on-background));
 }
 
 /* iOS pressed state replaces the Material ripple (disabled on iOS). */

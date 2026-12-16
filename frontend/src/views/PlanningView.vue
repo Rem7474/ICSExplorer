@@ -1,5 +1,6 @@
 <script setup>
 import { computed, inject, ref } from "vue";
+import { useDisplay } from "vuetify";
 import { mdiFilterVariant } from "@mdi/js";
 import WeekStats from "../components/WeekStats.vue";
 import PlanningGrid from "../components/planning/PlanningGrid.vue";
@@ -12,6 +13,7 @@ import { useScheduleStore } from "../stores/schedule.js";
 // Planning screen: fills the viewport; only the grid scrolls (natively).
 const schedule = inject("schedule");
 const openPersonalSchedule = inject("openPersonalSchedule");
+const { mdAndUp } = useDisplay();
 
 // Phones: subject stats/filters live in a sheet opened from the grid toolbar,
 // to leave the height to the planning.
@@ -57,13 +59,18 @@ const weekStart = computed({
     <template v-else>
 
       <WeekStats
-        compact
+        :compact="!mdAndUp"
         class="stats-row"
         :events="schedule.weekEvents"
         :disabled-subjects="schedule.disabledSubjects"
         @filter="schedule.toggleSubjectFilter"
         @reset="schedule.resetSubjectFilters"
       />
+
+      <div v-if="schedule.disabledSubjects.length" class="mobile-filter-notice" role="status">
+        <span>{{ schedule.disabledSubjects.length }} matière{{ schedule.disabledSubjects.length > 1 ? "s" : "" }} masquée{{ schedule.disabledSubjects.length > 1 ? "s" : "" }}</span>
+        <button type="button" class="mobile-filter-reset" @click="schedule.resetSubjectFilters()">Tout afficher</button>
+      </div>
 
       <ScheduleSkeleton v-if="schedule.isLoading && schedule.events.length === 0" />
       <PlanningGrid
@@ -148,8 +155,37 @@ const weekStart = computed({
   padding: 0.6rem 0.9rem;
   border-radius: 12px;
   font-size: 0.88rem;
-  color: var(--accent);
-  background: rgba(37, 99, 235, 0.08);
+  color: rgb(var(--v-theme-primary));
+  background: rgba(var(--v-theme-primary), 0.1);
+}
+
+.mobile-filter-notice {
+  display: none;
+}
+
+@media (max-width: 599px) {
+  .mobile-filter-notice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: rgb(var(--v-theme-primary));
+    background: rgba(var(--v-theme-primary), 0.1);
+  }
+
+  .mobile-filter-reset {
+    border: 0;
+    background: none;
+    padding: 2px 4px;
+    font: inherit;
+    font-weight: 700;
+    color: inherit;
+    cursor: pointer;
+  }
 }
 
 .welcome-card {
@@ -216,10 +252,4 @@ const weekStart = computed({
   color: rgb(var(--v-theme-on-surface-variant));
 }
 
-</style>
-
-<style>
-.v-theme--dark .planning-screen .status-banner {
-  background: rgba(var(--v-theme-primary), 0.12);
-}
 </style>

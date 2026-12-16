@@ -348,7 +348,7 @@ const indexLabel = computed(() =>
   height: 44px;
   padding: 0 8px 0 12px;
   border-radius: 22px;
-  background: rgb(var(--v-theme-surface-variant));
+  background: rgb(var(--v-theme-surface-container-high));
   color: rgb(var(--v-theme-on-surface-variant));
 }
 
@@ -496,12 +496,12 @@ const indexLabel = computed(() =>
 
 .result-icon.kind-teacher {
   background: rgba(245, 158, 11, 0.14);
-  color: #b45309;
+  color: color-mix(in srgb, #f59e0b 65%, rgb(var(--v-theme-on-surface)));
 }
 
 .result-icon.kind-room {
   background: rgba(16, 185, 129, 0.14);
-  color: #047857;
+  color: color-mix(in srgb, #10b981 65%, rgb(var(--v-theme-on-surface)));
 }
 
 .result-text {

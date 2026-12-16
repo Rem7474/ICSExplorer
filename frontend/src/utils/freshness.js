@@ -22,6 +22,14 @@ export const freshnessBadge = (health, isOnline = true, now = Date.now()) => {
   if (health.status === "healthy") {
     return { text: age ? `À jour · ${age}` : "À jour", level: "online", title: syncedAt };
   }
+  if (health.fresh === true && lastSync) {
+    const reason = "Certains plannings n'ont pas pu être actualisés lors du dernier cycle";
+    return {
+      text: age ? `Synchro partielle · ${age}` : "Synchro partielle",
+      level: "warning",
+      title: syncedAt ? `${syncedAt} — ${reason}` : reason,
+    };
+  }
   if (lastSync) {
     return { text: `Données anciennes · ${age}`, level: "warning", title: syncedAt };
   }

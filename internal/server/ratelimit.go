@@ -29,6 +29,10 @@ func newIPRateLimiter(limit int, window time.Duration) *ipRateLimiter {
 	}
 }
 
+// maxTrackedIPs caps the in-memory IP table so a distributed burst of unique
+// addresses within one window cannot grow memory without bound.
+const maxTrackedIPs = 10000
+
 // Allow reports whether a new request from ip is permitted, recording it if so.
 func (l *ipRateLimiter) Allow(ip string) bool {
 	l.mu.Lock()
@@ -39,13 +43,17 @@ func (l *ipRateLimiter) Allow(ip string) bool {
 
 	// Periodically drop IPs with no hit left in the window, so the map does
 	// not grow without bound with every client ever seen.
-	if now.Sub(l.lastSweep) >= l.window {
+	if now.Sub(l.lastSweep) >= l.window || len(l.hits) >= maxTrackedIPs {
 		for key, times := range l.hits {
 			if len(times) == 0 || !times[len(times)-1].After(cutoff) {
 				delete(l.hits, key)
 			}
 		}
 		l.lastSweep = now
+	}
+
+	if _, exists := l.hits[ip]; !exists && len(l.hits) >= maxTrackedIPs {
+		return false
 	}
 
 	recent := l.hits[ip][:0]

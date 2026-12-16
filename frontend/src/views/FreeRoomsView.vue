@@ -14,7 +14,7 @@ const { date, time, target, isLoading, rooms, searched, error, search, setMoment
 onMounted(search);
 
 const screenRef = ref(null);
-const { distance: pullDistance, refreshing } = usePullToRefresh(screenRef, { onRefresh: search });
+const { distance: pullDistance, refreshing } = usePullToRefresh(screenRef, { onRefresh: () => search({ force: true }) });
 
 // Quick moments; the date/time fields cover everything else.
 const moments = computed(() => {
@@ -56,7 +56,8 @@ const summary = computed(() => {
 <template>
   <div ref="screenRef" class="rooms-screen">
     <PullIndicator :distance="pullDistance" :refreshing="refreshing" />
-    <section class="when" aria-label="Moment recherché">
+    <section class="when" aria-labelledby="roomsWhenHeading">
+      <h2 id="roomsWhenHeading" class="sr-only">Moment recherché</h2>
       <div class="moment-row">
         <v-chip
           v-for="m in moments"
@@ -94,12 +95,14 @@ const summary = computed(() => {
           <strong>{{ summary }}</strong> <span class="moment">{{ momentLabel }}</span>
         </template>
       </p>
-      <v-btn :icon="mdiRefresh" variant="text" density="comfortable" aria-label="Actualiser" :loading="isLoading" @click="search" />
+      <v-btn :icon="mdiRefresh" variant="text" density="comfortable" aria-label="Actualiser" :loading="isLoading" @click="search({ force: true })" />
     </div>
 
     <v-alert v-if="error" type="error" variant="tonal" density="compact" class="mb-3">{{ error }}</v-alert>
 
-    <v-skeleton-loader v-if="isLoading && !rooms.length" type="list-item-avatar-two-line@5" class="list-card" />
+    <section aria-labelledby="roomsResultHeading">
+      <h2 id="roomsResultHeading" class="sr-only">Résultats des salles libres</h2>
+      <v-skeleton-loader v-if="isLoading && !rooms.length" type="list-item-avatar-two-line@5" class="list-card" />
 
     <v-list v-else-if="visibleRooms.length" class="list-card" :class="{ stale: isLoading }" bg-color="transparent" lines="two">
       <v-list-item
@@ -119,10 +122,11 @@ const summary = computed(() => {
       </v-list-item>
     </v-list>
 
-    <div v-else-if="searched && !isLoading && !error" class="empty">
-      <v-icon :icon="mdiDoorOpen" size="40" />
-      <p>Aucune salle libre {{ building === "ALL" ? "" : "dans ce bâtiment " }}à ce moment-là.</p>
-    </div>
+      <div v-else-if="searched && !isLoading && !error" class="empty">
+        <v-icon :icon="mdiDoorOpen" size="40" />
+        <p>Aucune salle libre {{ building === "ALL" ? "" : "dans ce bâtiment " }}à ce moment-là.</p>
+      </div>
+    </section>
   </div>
 </template>
 
@@ -162,7 +166,7 @@ const summary = computed(() => {
   height: 48px;
   padding: 0 12px;
   border-radius: 12px;
-  background: rgb(var(--v-theme-surface-variant));
+  background: rgb(var(--v-theme-surface-container-high));
   color: rgb(var(--v-theme-on-surface-variant));
   cursor: pointer;
 }

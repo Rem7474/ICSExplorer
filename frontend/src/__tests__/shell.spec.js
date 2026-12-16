@@ -21,6 +21,11 @@ describe("freshnessBadge", () => {
     expect(b).toMatchObject({ text: "Données anciennes · il y a 3 j", level: "warning" });
   });
 
+  it("distinguishes a partial sync error on fresh data from genuinely stale data", () => {
+    const b = freshnessBadge({ status: "unhealthy", fresh: true, last_sync: new Date(NOW - 7 * 60000).toISOString() }, true, NOW);
+    expect(b).toMatchObject({ text: "Synchro partielle · il y a 7 min", level: "warning" });
+  });
+
   it("explains a missing first sync and shows offline first", () => {
     expect(freshnessBadge({ status: "unhealthy" }, true, NOW).text).toBe("Mise à jour en attente");
     expect(freshnessBadge({ status: "healthy", last_sync: new Date(NOW).toISOString() }, false, NOW)).toMatchObject({ text: "Hors ligne", level: "offline" });
