@@ -166,7 +166,7 @@ const summary = computed(() => {
   height: 48px;
   padding: 0 12px;
   border-radius: 12px;
-  background: rgb(var(--v-theme-surface-variant));
+  background: rgb(var(--v-theme-surface-container-high));
   color: rgb(var(--v-theme-on-surface-variant));
   cursor: pointer;
 }

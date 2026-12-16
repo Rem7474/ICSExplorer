@@ -290,14 +290,19 @@ const eventStyle = (item) => {
     left: `calc(${(item.col / item.cols) * 100}% + 2px)`,
     width: `calc(${100 / item.cols}% - 4px)`,
     "--accent": accent,
-    background: `color-mix(in srgb, ${accent} ${isDark.value ? 30 : 17}%, ${surface})`,
-    color: `color-mix(in srgb, ${accent} ${isDark.value ? 25 : 55}%, ${ink})`,
+    "--event-border": `color-mix(in srgb, ${accent} ${isDark.value ? 42 : 34}%, transparent)`,
+    background: `color-mix(in srgb, ${accent} ${isDark.value ? 32 : 20}%, ${surface})`,
+    color: `color-mix(in srgb, ${accent} ${isDark.value ? 22 : 58}%, ${ink})`,
   };
 };
 
 const bannerStyle = (event) => {
   const accent = getSubjectColors(event, isDark.value).border;
-  return { "--accent": accent, background: `color-mix(in srgb, ${accent} 22%, rgb(var(--v-theme-surface)))` };
+  return {
+    "--accent": accent,
+    "--event-border": `color-mix(in srgb, ${accent} ${isDark.value ? 42 : 34}%, transparent)`,
+    background: `color-mix(in srgb, ${accent} ${isDark.value ? 28 : 20}%, rgb(var(--v-theme-surface)))`,
+  };
 };
 
 // Titles fit on one line: the RU/Cercle marker is part of the title instead
@@ -797,9 +802,8 @@ button.day-date {
 
 .allday {
   flex: 0 0 auto;
-  border: 0;
+  border: 1px solid var(--event-border, transparent);
   border-radius: 8px;
-  box-shadow: inset 3px 0 0 var(--accent);
   padding: 3px 8px;
   font: inherit;
   font-size: 0.72rem;
@@ -856,10 +860,9 @@ button.day-date {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 5px 7px 5px 9px;
-  border: 0;
-  border-radius: 12px;
-  box-shadow: inset 4px 0 0 var(--accent), 0 1px 2px rgba(15, 23, 42, 0.08);
+  padding: 5px 7px;
+  border: 1px solid var(--event-border, transparent);
+  border-radius: 10px;
   font: inherit;
   font-size: 0.76rem;
   line-height: 1.25;
@@ -908,8 +911,7 @@ button.day-date {
 }
 
 .mode-week .event {
-  padding-left: 7px;
-  padding-right: 4px;
+  padding: 4px 5px;
 }
 
 .today-fab {
@@ -1025,7 +1027,7 @@ button.day-date {
 
 .wide .event {
   gap: 3px;
-  padding: 8px 10px 8px 13px;
+  padding: 7px 10px;
   font-size: 0.86rem;
   line-height: 1.3;
 }
@@ -1044,7 +1046,7 @@ button.day-date {
 }
 
 .wide.mode-week .event {
-  padding-left: 12px;
+  padding-left: 8px;
   padding-right: 8px;
 }
 

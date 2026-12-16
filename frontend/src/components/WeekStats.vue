@@ -212,8 +212,8 @@ const onChipClick = (event, type) => {
   align-items: center;
   gap: 0.5rem;
   font-size: 0.85rem;
-  background: rgba(37, 99, 235, 0.12);
-  color: var(--accent);
+  background: rgba(var(--v-theme-primary), 0.12);
+  color: rgb(var(--v-theme-primary));
   padding: 0.2rem 0.6rem;
   border-radius: 6px;
   font-weight: 500;
@@ -275,8 +275,8 @@ const onChipClick = (event, type) => {
 .total-chip {
   cursor: default;
   border-color: transparent;
-  background: rgba(37, 99, 235, 0.12);
-  color: #1e3a8a;
+  background: rgba(var(--v-theme-primary), 0.14);
+  color: rgb(var(--v-theme-primary));
 }
 
 .reset-chip {
@@ -354,8 +354,8 @@ const onChipClick = (event, type) => {
   font-size: 0.72rem;
   font-weight: 800;
   text-transform: uppercase;
-  opacity: 0.8;
-  background: rgba(0, 0, 0, 0.08);
+  opacity: 0.85;
+  background: rgba(var(--v-theme-on-surface), 0.08);
   padding: 0.1rem 0.35rem;
   border-radius: 4px;
 }
@@ -380,12 +380,5 @@ const onChipClick = (event, type) => {
   .chip-duration {
     font-size: 0.85rem;
   }
-}
-</style>
-
-<style>
-.v-theme--dark .week-stats .total-chip {
-  background: rgba(var(--v-theme-primary), 0.16);
-  color: rgb(var(--v-theme-primary));
 }
 </style>
