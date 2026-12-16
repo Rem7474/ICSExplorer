@@ -859,6 +859,7 @@ button.day-date {
   position: absolute;
   display: flex;
   flex-direction: column;
+  justify-content: flex-start;
   gap: 2px;
   padding: 5px 7px;
   border: 1px solid var(--event-border, transparent);
