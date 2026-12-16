@@ -10,6 +10,7 @@ import { mdiChevronLeft, mdiChevronRight, mdiCalendarToday, mdiChevronDown } fro
 import { getWeekStart, formatDateOnly, formatTimeOnly, getWeekNumber } from "../../utils/dates.js";
 import { getSubjectColors, isCercleEvent, isRuEvent } from "../../utils/colors.js";
 import { eventsOfDay, hourRange, layoutDay } from "../../utils/dayLayout.js";
+import { extractTeacherNames } from "../../ics/parser.js";
 import { useTheme } from "../../composables/useTheme.js";
 
 const props = defineProps({
@@ -337,6 +338,12 @@ const eventDetail = (item) => {
   return base;
 };
 
+const eventTeachers = (item) => {
+  if (!wide.value || isShort(item) || item.height < 76) return "";
+  if (isRuEvent(item.event) || isCercleEvent(item.event)) return "";
+  return extractTeacherNames(item.event?.description || "").join(", ");
+};
+
 const eventLabel = (item, date) =>
   [item.event.summary || "Événement", dayLabel(date), item.time, item.event.location ? `salle ${item.event.location}` : ""]
     .filter(Boolean)
@@ -508,6 +515,7 @@ defineExpose({ goToDate, goToToday, step, mode, activeIndex });
               <strong class="event-title">{{ eventTitle(item.event) }}</strong>
               <span v-if="eventDetail(item)" class="event-line">{{ eventDetail(item) }}</span>
               <span v-if="!isRuEvent(item.event) && item.event.location" class="event-line">{{ item.event.location }}</span>
+              <span v-if="eventTeachers(item)" class="event-line event-teacher">{{ eventTeachers(item) }}</span>
             </template>
           </button>
 
@@ -1045,6 +1053,11 @@ button.day-date {
 
 .wide .event-sub {
   font-size: 0.84rem;
+}
+
+.wide .event-teacher {
+  font-size: 0.78rem;
+  opacity: 0.85;
 }
 
 .wide.mode-week .event {
