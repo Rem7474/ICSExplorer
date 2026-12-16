@@ -326,7 +326,8 @@ const ruHighlight = (event) =>
 // Second piece of information: the first dish for RU menus, the time otherwise.
 // Too short for title + detail on two lines: one line instead (the desktop
 // text is bigger, so the limit is higher there).
-const isShort = (item) => item.height < (wide.value ? 56 : 44);
+const isShort = (item) => item.height < (wide.value ? 52 : 42);
+const canShowThreeLines = (item) => item.height >= (wide.value ? 68 : 54);
 
 const eventDetail = (item) => {
   const loc = !isRuEvent(item.event) ? item.event.location : "";
@@ -335,11 +336,14 @@ const eventDetail = (item) => {
     if (mode.value === "week" && !wide.value && !isRuEvent(item.event)) return loc || base;
     return loc ? (base ? `${loc} · ${base}` : loc) : base;
   }
+  if (!canShowThreeLines(item) && loc) {
+    return base ? `${base} · ${loc}` : loc;
+  }
   return base;
 };
 
 const eventTeachers = (item) => {
-  if (!wide.value || isShort(item) || item.height < 76) return "";
+  if (!wide.value || isShort(item) || item.height < 84) return "";
   if (isRuEvent(item.event) || isCercleEvent(item.event)) return "";
   return extractTeacherNames(item.event?.description || "").join(", ");
 };
@@ -514,7 +518,7 @@ defineExpose({ goToDate, goToToday, step, mode, activeIndex });
             <template v-else>
               <strong class="event-title">{{ eventTitle(item.event) }}</strong>
               <span v-if="eventDetail(item)" class="event-line">{{ eventDetail(item) }}</span>
-              <span v-if="!isRuEvent(item.event) && item.event.location" class="event-line">{{ item.event.location }}</span>
+              <span v-if="!isRuEvent(item.event) && canShowThreeLines(item) && item.event.location" class="event-line">{{ item.event.location }}</span>
               <span v-if="eventTeachers(item)" class="event-line event-teacher">{{ eventTeachers(item) }}</span>
             </template>
           </button>
@@ -894,6 +898,7 @@ button.day-date {
 }
 
 .event-title {
+  flex-shrink: 0;
   font-size: 0.82rem;
   font-weight: 700;
   white-space: nowrap;
@@ -910,6 +915,7 @@ button.day-date {
 }
 
 .event-line {
+  flex-shrink: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1036,10 +1042,10 @@ button.day-date {
 }
 
 .wide .event {
-  gap: 3px;
-  padding: 7px 10px;
-  font-size: 0.86rem;
-  line-height: 1.3;
+  gap: 2px;
+  padding: 5px 9px;
+  font-size: 0.84rem;
+  line-height: 1.25;
 }
 
 .wide .event.compact {
