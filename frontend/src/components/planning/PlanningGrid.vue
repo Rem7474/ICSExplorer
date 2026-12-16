@@ -329,10 +329,11 @@ const isShort = (item) => item.height < (wide.value ? 56 : 44);
 
 const eventDetail = (item) => {
   const loc = !isRuEvent(item.event) ? item.event.location : "";
-  // Narrow 5-day columns: the hour axis gives the time; show room (or RU menu) instead.
-  if (mode.value === "week" && !wide.value && !isRuEvent(item.event)) return loc || "";
   const base = isRuEvent(item.event) ? ruHighlight(item.event) : item.time;
-  if (isShort(item) && loc) return base ? `${loc} · ${base}` : loc;
+  if (isShort(item)) {
+    if (mode.value === "week" && !wide.value && !isRuEvent(item.event)) return loc || base;
+    return loc ? (base ? `${loc} · ${base}` : loc) : base;
+  }
   return base;
 };
 
